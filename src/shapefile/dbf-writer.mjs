@@ -377,13 +377,16 @@ function getFieldInfo(arr, name, encoding) {
     initDateField(info, arr, name);
   } else {
     // Treat null fields as empty numeric fields; this way, they will be imported
-    // again as nulls.
-    info.size = 0;
+    // again as nulls. The size is 1 byte, like for empty text fields, because some
+    // programs can't read a field with no size.
+    info.size = 1;
     info.type = 'N';
     if (type) {
       info.warning = 'Unable to export ' + type + '-type data, writing null values';
     }
-    info.write = function() {};
+    info.write = function(i, bin) {
+      bin.writeString(' ');
+    };
   }
   return info;
 }

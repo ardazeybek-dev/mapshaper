@@ -155,9 +155,9 @@ describe('dbf-writer.js', function () {
       assert(!!a.warning);
       assert(!!b.warning);
       assert(!!c.warning);
-      assert.equal(a.size, 0);
-      assert.equal(b.size, 0);
-      assert.equal(c.size, 0);
+      assert.equal(a.size, 1);
+      assert.equal(b.size, 1);
+      assert.equal(c.size, 1);
     })
   })
 
@@ -316,6 +316,13 @@ describe('dbf-writer.js', function () {
       var buf = Dbf.exportRecords(records);
       var records2 = importRecords(buf);
       assert.deepEqual(records2, records);
+    })
+
+    it('a field of nulls has a size of 1 byte and is imported as nulls', function() {
+      var records = [{a: null, b: 'x'}, {b: 'y'}];
+      var buf = Dbf.exportRecords(records, 'utf8');
+      assert.equal(new Uint8Array(buf)[32 + 16], 1);
+      assert.deepEqual(importRecords(buf, 'utf8'), [{a: null, b: 'x'}, {a: null, b: 'y'}]);
     })
 
     it('empty strings are preserved', function() {
