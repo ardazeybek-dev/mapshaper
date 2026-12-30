@@ -55,9 +55,21 @@ function getFeatureReader(bytes, headerMetaArg) {
     var feature = Feature.getSizePrefixedRootAsFeature(bb);
     geojsonFeature = readGeoJSONFeature(feature, headerMeta, id++);
     delete geojsonFeature.id;
+    geojsonFeature.properties = addMissingProperties(geojsonFeature.properties, headerMeta.columns);
     offset += SIZE_PREFIX_LEN + featureLength;
     return geojsonFeature;
   };
+}
+
+// Null values are not stored in the file. They are added here, so all records have
+// the same fields in the order of the header, including fields that are all null.
+function addMissingProperties(properties, columns) {
+  var copy = {};
+  (columns || []).forEach(function(col) {
+    var val = properties[col.name];
+    copy[col.name] = val === undefined ? null : val;
+  });
+  return copy;
 }
 
 // The geometry field of a FlatGeobuf Feature is optional; fromFeature() assumes

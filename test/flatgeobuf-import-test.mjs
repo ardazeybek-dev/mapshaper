@@ -15,6 +15,14 @@ describe('flatgeobuf import', function () {
     assert.equal(dataset.layers[0].shapes, undefined);
   });
 
+  it('missing values are imported as null, in the order of the fields', async function () {
+    var csv = 'a,b,c,x,y\n,1,,0,0\nfoo,,,1,1';
+    var fgb = await api.applyCommands('-i a.csv -points x=x y=y -filter-fields a,b,c -each "a = a || null, c = null" -o a.fgb', {'a.csv': csv});
+    var out = await api.applyCommands('-i a.fgb -filter "c === null" -o a.json format=json -o a.csv', fgb);
+    assert.deepEqual(JSON.parse(out['a.json']), [{a: null, b: 1, c: null}, {a: 'foo', b: null, c: null}]);
+    assert.equal(String(out['a.csv']), 'a,b,c\n,1,\nfoo,,');
+  });
+
   it('imports countries fixture from FlatGeobuf test suite', async function () {
     var dataset = await importFixture('countries.fgb');
     assert.equal(dataset.layers.length, 1);
