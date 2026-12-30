@@ -4,6 +4,20 @@ import fs from 'fs';
 
 describe('kml i/o', function () {
 
+  it('false values of bool fields are not imported as true', async function() {
+    // (written by GDAL)
+    var kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document id="root_doc">
+<Schema name="a" id="a"><SimpleField name="b" type="bool"></SimpleField></Schema>
+<Placemark><ExtendedData><SchemaData schemaUrl="#a"><SimpleData name="b">false</SimpleData></SchemaData></ExtendedData>
+<Point><coordinates>1,2</coordinates></Point></Placemark>
+<Placemark><ExtendedData><SchemaData schemaUrl="#a"><SimpleData name="b">true</SimpleData></SchemaData></ExtendedData>
+<Point><coordinates>1,2</coordinates></Point></Placemark>
+</Document></kml>`;
+    var out = await api.applyCommands('-i a.kml -o a.json format=json', {'a.kml': kml});
+    assert.deepEqual(JSON.parse(out['a.json']), [{b: false}, {b: true}]);
+  })
+
   it('kmz -> kml -> .geojson', async function() {
     var file = 'test/data/kml/Albania.kmz';
     var cmd = `-i ${file} -o points.kml`;
@@ -26,20 +40,6 @@ describe('kml i/o', function () {
     var cmd = '-i a.json -each "date = new Date(Date.UTC(2024, 1, 29))" -o a.kml';
     var out = await api.applyCommands(cmd, {'a.json': input});
     assert(out['a.kml'].includes('<value>2024-02-29</value>'));
-  })
-
-  it('false values of bool fields are not imported as true', async function() {
-    // (written by GDAL)
-    var kml = `<?xml version="1.0" encoding="UTF-8"?>
-<kml xmlns="http://www.opengis.net/kml/2.2"><Document id="root_doc">
-<Schema name="a" id="a"><SimpleField name="b" type="bool"></SimpleField></Schema>
-<Placemark><ExtendedData><SchemaData schemaUrl="#a"><SimpleData name="b">false</SimpleData></SchemaData></ExtendedData>
-<Point><coordinates>1,2</coordinates></Point></Placemark>
-<Placemark><ExtendedData><SchemaData schemaUrl="#a"><SimpleData name="b">true</SimpleData></SchemaData></ExtendedData>
-<Point><coordinates>1,2</coordinates></Point></Placemark>
-</Document></kml>`;
-    var out = await api.applyCommands('-i a.kml -o a.json format=json', {'a.kml': kml});
-    assert.deepEqual(JSON.parse(out['a.json']), [{b: false}, {b: true}]);
   })
 
   it('-o foo.kmz produces zipped KML and round-trips', async function() {
