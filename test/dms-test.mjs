@@ -230,6 +230,12 @@ describe('mapshaper-dms.js', function () {
       assert.equal(parseDMS('11d6m36s'), 11.11);
       assert.equal(parseDMS('11D6M36S'), 11.11);
       assert.equal(parseDMS(formatDMS(11.11, 'DdMmSs')), 11.11);
+      assert.equal(parseDMS('11d 6m 36s'), 11.11);
+      assert.equal(parseDMS('11D 6M 36S'), 11.11);
+      assert.equal(parseDMS('11d 6m 36s N'), 11.11);
+      assert.equal(parseDMS('11d 6m 36s S'), -11.11);
+      assert.equal(parseDMS('11d 6m 36 S'), -11.11);
+      assert.equal(parseDMS('11d 6m 36S'), -11.11);
     });
 
     it('empty and invalid values are converted to null', function () {

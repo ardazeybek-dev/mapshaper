@@ -36,7 +36,7 @@ function standardizeDMS(str) {
     .replace(/[º˚]/g, '°')
     .replace(/[′’‘´`]/g, "'")
     .replace(/[″”“]|''/g, '"')
-    .replace(/(m[0-9.]+)s|(M[0-9.]+)S/, '$1$2"') // here, "s" means seconds, not south
+    .replace(/(m\s*[0-9.]+)s|(M\s*[0-9.]+)S/, '$1$2"') // here, "s" means seconds, not south
     .replace(/\s+/g, ' ')
     .replace(/ (?=[°'":])/g, '');
 }
