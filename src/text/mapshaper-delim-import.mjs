@@ -49,8 +49,13 @@ export function importDelim2(data, opts) {
   delimiter = guessDelimiter(bufferToString(sample.subarray(0, 2000)));
   if (delimiter == ' ') {
     records = readFixedWidthRecordsFromString(readTextFrom(input, headerOffset));
-    adjustRecordTypes(records, opts);
-  } else {
+    if (records) {
+      adjustRecordTypes(records, opts);
+    } else {
+      delimiter = ','; // e.g. a CSV file with one column named "city name"
+    }
+  }
+  if (!records) {
     records = readTypedDelimRecords(input, delimiter, opts, layout);
   }
   warnAboutLayout(layout, opts);

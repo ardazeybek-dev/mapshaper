@@ -49,14 +49,17 @@ function formatFixedWidthValue(val, opts) {
 }
 
 
+var SAMPLE_SIZE = 2000;
+
 export function readFixedWidthRecords(reader, opts) {
   var str = reader.toString(opts.encoding || 'ascii');
   return readFixedWidthRecordsFromString(str, opts);
 }
 
+// Returns null if the text is not divided into fixed-width columns
 export function readFixedWidthRecordsFromString(str) {
-  var fields = parseFixedWidthInfo(str.substring(0, 2000));
-  if (!fields) return [];
+  var fields = parseFixedWidthInfo(str.substring(0, SAMPLE_SIZE));
+  if (!fields) return null;
   var lines = utils.splitLines(str);
   if (lines[lines.length - 1] === '') lines.pop(); // handle newline at end of string
   var records = [];
@@ -68,7 +71,7 @@ export function readFixedWidthRecordsFromString(str) {
 
 export function parseFixedWidthInfo(sample) {
   var lines = utils.splitLines(sample);
-  if (lines.length > 2) lines.pop(); // remove possible partial line
+  if (lines.length > 2 && sample.length >= SAMPLE_SIZE) lines.pop(); // remove possible partial line
   var n = getMaxLineLength(lines);
   var headerLine = lines[0];
   var colInfo = [];
@@ -95,6 +98,10 @@ export function parseFixedWidthInfo(sample) {
     }
     inContent = isContentChar;
     inHeader = isHeaderChar;
+  }
+  if (colInfo.length > 1 && lines.length > 1 && getMaxLineLength(lines.slice(1)) < colInfo[1].start) {
+    // no line reaches the second column: the header is a single name with a space
+    return null;
   }
   return colInfo.length > 0 ? colInfo : null;
 }

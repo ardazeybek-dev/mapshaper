@@ -479,6 +479,33 @@ LOS ANGELES,,`;
   })
 
 
+  describe('column names with a space', function () {
+    async function importFile(content) {
+      var out = await api.applyCommands('-i data.csv -o format=json', {'data.csv': content});
+      return JSON.parse(out['data.json']);
+    }
+
+    it('one column is not mistaken for fixed-width columns', async function () {
+      assert.deepEqual(await importFile('city name\nParis\nSan Francisco\n'),
+        [{'city name': 'Paris'}, {'city name': 'San Francisco'}]);
+      assert.deepEqual(await importFile('station id\n12\n345\n'),
+        [{'station id': 12}, {'station id': 345}]);
+      assert.deepEqual(await importFile('city name\n"Paris, France"\n'),
+        [{'city name': 'Paris, France'}]);
+    })
+
+    it('the output is a CSV file', async function () {
+      var out = await api.applyCommands('-i data.csv -o out.csv', {'data.csv': 'city name\nParis\n'});
+      assert.equal(out['out.csv'], 'city name\nParis');
+    })
+
+    it('fixed-width columns are still detected', async function () {
+      assert.deepEqual(await importFile('city id\nRio  1\nNY   22\n'),
+        [{city: 'Rio', id: 1}, {city: 'NY', id: 22}]);
+      assert.deepEqual(await importFile('city id\nRio    \n'), [{city: 'Rio', id: ''}]);
+    })
+  })
+
   describe('guessDelimiter()', function () {
     it('guesses CSV', function () {
       assert.equal(guessDelimiter("a,b\n1,2"), ',');

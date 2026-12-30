@@ -21,7 +21,7 @@ var DEFAULT_CHUNK_SIZE = 0x1000000; // 16MB
 // Read and parse a DSV file, returning records with string values
 export function readDelimRecords(reader, delim, optsArg) {
   var opts = optsArg || {};
-  if (delim == ' ') return readFixedWidthRecords(reader, opts);
+  if (delim == ' ') return readFixedWidthRecords(reader, opts) || [];
   var input = openDelimReader(reader, opts.encoding, opts),
       rows = [],
       fields = null;
@@ -38,7 +38,7 @@ export function readDelimRecords(reader, delim, optsArg) {
 }
 
 export function readDelimRecordsFromString(str, delim, opts) {
-  if (delim == ' ') return readFixedWidthRecordsFromString(str, opts);
+  if (delim == ' ') return readFixedWidthRecordsFromString(str, opts) || [];
   var reader = new BufferReader(encodeString(str, 'utf8'));
   return readDelimRecords(reader, delim, Object.assign({}, opts, {encoding: 'utf8'}));
 }
