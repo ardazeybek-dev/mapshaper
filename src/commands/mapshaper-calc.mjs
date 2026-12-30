@@ -1,4 +1,4 @@
-import { isMissing } from '../datatable/mapshaper-data-utils';
+import { isMissing, requireNumber } from '../datatable/mapshaper-data-utils';
 import { compileAggregateExpression } from '../expressions/mapshaper-aggregate-expressions';
 import { getLayerBounds, getFeatureCount } from '../dataset/mapshaper-layer-utils';
 import { getMode } from '../utils/mapshaper-calc-utils';
@@ -112,12 +112,6 @@ function sums(arr) {
   return output;
 }
 
-function requireNumber(val) {
-  if (isNaN(val) && val) { // accepting falsy values (be more strict?)
-    stop("Expected a number, received:", val);
-  }
-}
-
 // extraCtx: (optional) object with additional properties for the expression context
 export function compileCalcExpression(lyr, arcs, exp, extraCtx) {
   var rowNo = 0, recId = -1, cols = [];
@@ -216,8 +210,7 @@ export function compileCalcExpression(lyr, arcs, exp, extraCtx) {
   }
 
   function captureNum(val, i) {
-    requireNumber(val);
-    capture(val, i);
+    capture(requireNumber(val), i);
   }
 
   function captureId(val, i) {
@@ -288,7 +281,7 @@ export function compileGroupCalcExpression(lyr, arcs, exp, ctx) {
       var name = compiled.calls[i].name;
       if (name == 'collectIds') val = recId;
       if (!/^(count|sums|mode|collect|collectIds|first|last|every|some)$/.test(name)) {
-        requireNumber(val);
+        val = requireNumber(val);
       }
       data[i] = name in mergeableFunctions ? mergeableFunctions[name].init(val) : [val];
     },

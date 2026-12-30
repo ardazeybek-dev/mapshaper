@@ -2881,6 +2881,8 @@ Argument expressions take the same form as `-each` expressions. If no records ar
 
 Missing values (`null`, `undefined`, `NaN` and empty strings) are ignored by `sum()`, `mean()`, `median()`, `min()`, `max()` and the other numeric functions, while `count()` counts every record. If all the values are missing, `sum()` returns `0` and the other numeric functions return `null`. Calculations inside a function treat `null` as `0`, so `mean(pop * 2)` includes empty values of `pop`. To leave them out, use `where=`, e.g. `-calc "mean(pop * 2)" where="pop !== null"`.
 
+The numeric functions convert text that contains a number, like `"1200"`, to a number. Other text causes an error.
+
 **Assignments**
 
 The `-calc` expression can take the form of one or more assignments. This creates global variables that can be accessed by subsequent expressions using the `global` namespace. For example:

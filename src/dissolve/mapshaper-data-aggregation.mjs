@@ -1,6 +1,7 @@
 import { getJoinCalc } from '../join/mapshaper-join-calc';
 import { requireDataField } from '../dataset/mapshaper-layer-utils';
 import { DataTable } from '../datatable/mapshaper-data-table';
+import { requireNumber } from '../datatable/mapshaper-data-utils';
 import { stop } from '../utils/mapshaper-logging';
 
 // Return a function to convert indexes of original features into indexes of grouped features
@@ -73,7 +74,7 @@ function aggregateDataRecords2(records, groups, opts) {
     var tot = 0, rec;
     for (var i=0; i<group.length; i++) {
       rec = records[group[i]];
-      tot += rec && rec[field] || 0;
+      tot += rec && requireNumber(rec[field]) || 0;
     }
     return tot;
   }

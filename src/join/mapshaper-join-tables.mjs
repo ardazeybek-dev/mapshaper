@@ -4,7 +4,7 @@ import { message, warn, stop } from '../utils/mapshaper-logging';
 import utils from '../utils/mapshaper-utils';
 import { DataTable } from '../datatable/mapshaper-data-table';
 import { cloneShape } from '../paths/mapshaper-shape-utils';
-import { copyRecord } from '../datatable/mapshaper-data-utils';
+import { copyRecord, requireNumber } from '../datatable/mapshaper-data-utils';
 import {
   markLayerChanged,
   noteLayerWillChange
@@ -289,7 +289,7 @@ function joinBySum(dest, src, fields, prefix) {
   for (var j=0; j<fields.length; j++) {
     f = fields[j];
     f2 = prefix + f;
-    dest[f2] = (dest[f2] || 0) + (src[f] || 0);
+    dest[f2] = (dest[f2] || 0) + (requireNumber(src[f]) || 0);
   }
 }
 

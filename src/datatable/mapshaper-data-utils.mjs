@@ -1,5 +1,6 @@
 
 import utils from '../utils/mapshaper-utils';
+import { stop } from '../utils/mapshaper-logging';
 import { encodeString } from '../text/mapshaper-encodings';
 
 // Not a general-purpose deep copy function
@@ -23,6 +24,15 @@ export function copyRecord(o) {
 // Null, undefined, NaN and '' are missing values, not zeros
 export function isMissing(val) {
   return val === null || val === undefined || val === '' || val !== val;
+}
+
+// Convert numeric strings (e.g. from text fields) to numbers, so they are not
+// concatenated or compared as strings. Blank strings are missing values.
+export function requireNumber(val) {
+  if (isNaN(val) && val) { // accepting falsy values (be more strict?)
+    stop("Expected a number, received:", val);
+  }
+  return utils.isString(val) ? (val.trim() ? +val : null) : val;
 }
 
 export function getValueType(val) {

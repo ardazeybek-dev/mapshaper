@@ -298,6 +298,50 @@ describe('mapshaper-calc.js', function () {
       });
     });
 
+    describe('numeric strings', function() {
+      function calc(values, exp) {
+        var data = values.map(val => ({foo: val}));
+        return evalCalcExpression({data: new DataTable(data)}, null, exp);
+      }
+
+      it ('are converted to numbers', function() {
+        var values = ['9', '10', '100', '-1.5'];
+        assert.strictEqual(calc(values, 'sum(foo)'), 117.5);
+        assert.strictEqual(calc(['9', '10', '-1'], 'mean(foo)'), 6);
+        assert.strictEqual(calc(values, 'median(foo)'), 9.5);
+        assert.strictEqual(calc(values, 'min(foo)'), -1.5);
+        assert.strictEqual(calc(values, 'max(foo)'), 100);
+        assert.strictEqual(calc(['9'], 'mean(foo)'), 9);
+      })
+
+      it ('blank strings are missing values', function() {
+        assert.strictEqual(calc(['9', ' ', '3'], 'mean(foo)'), 6);
+        assert.strictEqual(calc(['9', ' ', '3'], 'min(foo)'), 3);
+      })
+
+      it ('other strings cause an error', function() {
+        assert.throws(() => calc(['9', 'n/a'], 'sum(foo)'), /Expected a number, received: n\/a/);
+      })
+
+      it ('are not converted by mode(), first() and collect()', function() {
+        assert.strictEqual(calc(['01', '2', '01'], 'mode(foo)'), '01');
+        assert.strictEqual(calc(['01', '2'], 'first(foo)'), '01');
+        assert.deepEqual(calc(['01', '2'], 'collect(foo)'), ['01', '2']);
+      })
+
+      it ('are added by -dissolve sum-fields=', async function() {
+        var data = [{id: 'a', n: '9'}, {id: 'a', n: '10'}];
+        var out = await api.applyCommands('-i data.json -dissolve id sum-fields=n -o', {'data.json': data});
+        assert.deepEqual(JSON.parse(out['data.json']), [{id: 'a', n: 19}]);
+      })
+
+      it ('are added by -join sum-fields=', async function() {
+        var input = {'a.json': [{id: 'a'}], 'b.json': [{key: 'a', n: '9'}, {key: 'a', n: '10'}]};
+        var out = await api.applyCommands('-i a.json -join b.json keys=id,key sum-fields=n -o', input);
+        assert.deepEqual(JSON.parse(out['a.json']), [{id: 'a', n: 19}]);
+      })
+    })
+
     it ('where= expression excludes a record', function() {
       var data2 = [
           {foo: -1, bar: true},
