@@ -28,6 +28,18 @@ describe('kml i/o', function () {
     assert(out['a.kml'].includes('<value>2024-02-29</value>'));
   })
 
+  it('missing values are left out', async function() {
+    var input = 'name,lat,lon,pop,note\nfoo,1,2,,""\nbar,3,4,5,ok';
+    var cmd = '-i a.csv -points x=lon y=lat -each "visibility = null, d = name == \'foo\' ? NaN : 0" -o a.kml';
+    var out = await api.applyCommands(cmd, {'a.csv': input});
+    var kml = String(out['a.kml']);
+    assert(!/null|<visibility>/.test(kml));
+    assert.equal(kml.match(/<Data name="pop">/g).length, 1);
+    assert(kml.includes('<Data name="pop"><value>5</value>'));
+    assert(kml.includes('<Data name="note"><value></value>')); // empty string
+    assert.equal(kml.match(/<Data name="d">/g).length, 1);
+  })
+
   it('-o foo.kmz produces zipped KML and round-trips', async function() {
     var file = 'test/data/kml/Albania.kmz';
     var cmd = `-i ${file} -o out.kmz`;
