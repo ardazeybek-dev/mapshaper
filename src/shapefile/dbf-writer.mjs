@@ -433,37 +433,36 @@ function getDecimalFormatter(size, decimals) {
   };
 }
 
+// Depends only on the number itself, so large numbers don't affect the number of
+// decimals of the small numbers in the same field.
+function getRoundingError(val) {
+  var eps = 1e-15;
+  for (var power = 1; Math.abs(val) >= power; power *= 10) {
+    eps *= 10;
+  }
+  return eps;
+}
+
 function getNumericFieldInfo(arr, name) {
   var min = 0,
       max = 0,
       k = 1,
-      power = 1,
       decimals = 0,
-      eps = 1e-15,
-      val;
+      val, eps;
   for (var i=0, n=arr.length; i<n; i++) {
     val = arr[i][name];
     if (!utils.isFiniteNumber(val)) {
       continue;
     }
-    if (val < min || val > max) {
-      if (val < min) min = val;
-      if (val > max) max = val;
-      // e.g. nodata values; these have no decimals and shouldn't affect the
-      // precision of the other numbers
-      if (isExponential(val)) continue;
-      while (Math.abs(val) >= power) {
-        power *= 10;
-        eps *= 10;
-      }
-    }
-    while (Math.abs(Math.round(val * k) - val * k) > eps) {
-      if (decimals == 15) { // dbf limit
-        // TODO: round overflowing values ?
-        break;
-      }
+    if (val < min) min = val;
+    if (val > max) max = val;
+    // e.g. nodata values; these have no decimals
+    if (isExponential(val) || Number.isInteger(val)) continue;
+    eps = getRoundingError(val);
+    // (dbf limit is 15 decimals)
+    // TODO: round overflowing values ?
+    while (decimals < 15 && Math.abs(Math.round(val * k) - val * k) > eps * k) {
       decimals++;
-      eps *= 10;
       k *= 10;
     }
   }

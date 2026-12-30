@@ -207,6 +207,13 @@ describe('dbf-writer.js', function () {
         {min: 0, max: 0.99999, decimals: 7});
     });
 
+    it('large numbers do not remove the decimals of small numbers', function () {
+      assert.equal(calc([17098242000000, 0.44]).decimals, 2);
+      assert.equal(calc([0.44, 17098242000000]).decimals, 2);
+      assert.equal(calc([-9999999999, 3.14159265]).decimals, 8);
+      assert.equal(calc([1e15, 0.5]).decimals, 1);
+    });
+
    /*
    // TODO: still some issues with rounding causing more decimals than needed
    it('test9', function () {
